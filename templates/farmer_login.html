@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AgriHub – Farmer Login</title>
+  <link rel="icon" type="image/svg+xml" href="/static/logo.svg"/>
+  <link rel="stylesheet" href="/static/login.css"/>
+</head>
+<body class="farmer-page">
+
+  <div class="auth-wrapper">
+
+    <!-- LEFT PANEL -->
+    <div class="auth-left farmer-left">
+      <div class="auth-brand"><img src="/static/logo.svg" style="height:48px;display:block;margin:0 auto 0.5rem;"/>AgriHub</div>
+      <div class="auth-illustration">👨🌾</div>
+      <h2>Welcome, Farmer!</h2>
+      <p>Access real-time market prices, AI crop recommendations, disease detection, and smart alerts — all in one place.</p>
+      <ul class="auth-features">
+        <li>💰 Best market recommendations</li>
+        <li>🌱 Crop & soil analysis</li>
+        <li>🍃 Disease detection</li>
+        <li>📈 Price prediction</li>
+        <li>🏛️ Government schemes</li>
+      </ul>
+      <a href="/login" class="back-link">← Back to role selection</a>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="auth-right">
+
+      <!-- TABS -->
+      <div class="auth-tabs">
+        <button class="tab-btn active" onclick="switchTab('login')">Login</button>
+        <button class="tab-btn" onclick="switchTab('register')">Register</button>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <div id="loginForm" class="auth-form">
+        <h3>Farmer Login</h3>
+        <div id="loginMsg" class="auth-msg"></div>
+
+        <div class="input-group">
+          <label>📱 Mobile Number</label>
+          <input type="tel" id="loginMobile" placeholder="Enter your mobile number" maxlength="10"/>
+        </div>
+
+        <div class="input-group">
+          <label>🔒 Password</label>
+          <div class="pass-wrap">
+            <input type="password" id="loginPass" placeholder="Enter your password"/>
+            <span class="eye-toggle" onclick="togglePass('loginPass', this)">👁️</span>
+          </div>
+        </div>
+
+        <div class="input-row">
+          <label class="checkbox-label">
+            <input type="checkbox"/> Remember me
+          </label>
+          <a href="#" class="forgot-link">Forgot password?</a>
+        </div>
+
+        <button class="auth-btn farmer-btn" onclick="farmerLogin()">Login →</button>
+
+        <p class="switch-text">Don't have an account? <a onclick="switchTab('register')">Register here</a></p>
+      </div>
+
+      <!-- REGISTER FORM -->
+      <div id="registerForm" class="auth-form hidden">
+        <h3>Farmer Registration</h3>
+        <div id="registerMsg" class="auth-msg"></div>
+
+        <div class="input-group">
+          <label>👤 Full Name</label>
+          <input type="text" id="regName" placeholder="Enter your full name"/>
+        </div>
+
+        <div class="input-group">
+          <label>📱 Mobile Number</label>
+          <input type="tel" id="regMobile" placeholder="Enter 10-digit mobile number" maxlength="10"/>
+        </div>
+
+        <div class="input-group">
+          <label>📍 Village / District</label>
+          <input type="text" id="regLocation" placeholder="e.g. Salem, Tamil Nadu"/>
+        </div>
+
+        <div class="input-group">
+          <label>🌾 Primary Crop</label>
+          <select id="regCrop">
+            <option value="">-- Select your main crop --</option>
+            <option>Tomato</option>
+            <option>Onion</option>
+            <option>Rice</option>
+            <option>Wheat</option>
+            <option>Maize</option>
+            <option>Cotton</option>
+            <option>Sugarcane</option>
+            <option>Other</option>
+          </select>
+        </div>
+
+        <div class="input-group">
+          <label>🔒 Password</label>
+          <div class="pass-wrap">
+            <input type="password" id="regPass" placeholder="Create a password"/>
+            <span class="eye-toggle" onclick="togglePass('regPass', this)">👁️</span>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label>🔒 Confirm Password</label>
+          <div class="pass-wrap">
+            <input type="password" id="regConfirmPass" placeholder="Confirm your password"/>
+            <span class="eye-toggle" onclick="togglePass('regConfirmPass', this)">👁️</span>
+          </div>
+        </div>
+
+        <button class="auth-btn farmer-btn" onclick="farmerRegister()">Register →</button>
+
+        <p class="switch-text">Already have an account? <a onclick="switchTab('login')">Login here</a></p>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    function switchTab(tab) {
+      document.getElementById('loginForm').classList.toggle('hidden', tab !== 'login');
+      document.getElementById('registerForm').classList.toggle('hidden', tab !== 'register');
+      document.querySelectorAll('.tab-btn').forEach((b, i) => {
+        b.classList.toggle('active', (i === 0 && tab === 'login') || (i === 1 && tab === 'register'));
+      });
+    }
+
+    function togglePass(id, el) {
+      const inp = document.getElementById(id);
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+      el.textContent = inp.type === 'password' ? '👁️' : '🙈';
+    }
+
+    function showMsg(id, msg, type) {
+      const el = document.getElementById(id);
+      el.textContent = msg;
+      el.className = 'auth-msg ' + type;
+    }
+
+    async function farmerLogin() {
+      const mobile = document.getElementById('loginMobile').value.trim();
+      const password = document.getElementById('loginPass').value.trim();
+      if (!mobile || !password) return showMsg('loginMsg', '⚠️ Please fill all fields.', 'error');
+      if (mobile.length !== 10) return showMsg('loginMsg', '⚠️ Enter a valid 10-digit mobile number.', 'error');
+
+      const res = await fetch('/auth/farmer/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mobile, password })
+      });
+      const data = await res.json();
+      if (data.success) {
+        showMsg('loginMsg', '✅ Login successful! Redirecting...', 'success');
+        setTimeout(() => window.location.href = '/farmer-dashboard', 1200);
+      } else {
+        showMsg('loginMsg', '❌ ' + data.message, 'error');
+      }
+    }
+
+    async function farmerRegister() {
+      const name = document.getElementById('regName').value.trim();
+      const mobile = document.getElementById('regMobile').value.trim();
+      const location = document.getElementById('regLocation').value.trim();
+      const crop = document.getElementById('regCrop').value;
+      const password = document.getElementById('regPass').value;
+      const confirm = document.getElementById('regConfirmPass').value;
+
+      if (!name || !mobile || !location || !crop || !password)
+        return showMsg('registerMsg', '⚠️ Please fill all fields.', 'error');
+      if (mobile.length !== 10)
+        return showMsg('registerMsg', '⚠️ Enter a valid 10-digit mobile number.', 'error');
+      if (password !== confirm)
+        return showMsg('registerMsg', '⚠️ Passwords do not match.', 'error');
+      if (password.length < 6)
+        return showMsg('registerMsg', '⚠️ Password must be at least 6 characters.', 'error');
+
+      const res = await fetch('/auth/farmer/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, mobile, location, crop, password })
+      });
+      const data = await res.json();
+      if (data.success) {
+        showMsg('registerMsg', '✅ Registered successfully! Please login.', 'success');
+        setTimeout(() => {
+          switchTab('login');
+          document.getElementById('loginMobile').value = mobile;
+          document.getElementById('loginPass').value = password;
+        }, 1500);
+      } else {
+        showMsg('registerMsg', '❌ ' + data.message, 'error');
+      }
+    }
+  </script>
+
+</body>
+</html>

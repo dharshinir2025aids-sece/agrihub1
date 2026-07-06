@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AgriHub – Select Language</title>
+  <link rel="stylesheet" href="/static/login.css"/>
+  <style>
+    .lang-page { background: linear-gradient(135deg, #1b5e20, #2e7d32, #43a047); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 2rem; }
+    .lang-box { background: #fff; border-radius: 24px; padding: 2.5rem 2rem; max-width: 700px; width: 100%; box-shadow: 0 16px 48px rgba(0,0,0,0.2); text-align: center; }
+    .lang-logo { font-size: 2.2rem; font-weight: 800; color: #1b5e20; margin-bottom: 0.3rem; }
+    .lang-sub { color: #666; font-size: 0.95rem; margin-bottom: 0.5rem; }
+    .lang-heading { font-size: 1.3rem; color: #1a3a1a; margin: 1.2rem 0 1.5rem; font-weight: 600; }
+    .lang-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 0.7rem; margin-bottom: 1.5rem; }
+    .lang-btn { padding: 0.7rem 0.5rem; border: 2px solid #e0e0e0; border-radius: 12px; background: #fafafa; cursor: pointer; transition: all 0.2s; font-size: 0.88rem; color: #333; }
+    .lang-btn:hover { border-color: #2e7d32; background: #e8f5e9; color: #1b5e20; transform: translateY(-2px); }
+    .lang-btn.selected { border-color: #2e7d32; background: #2e7d32; color: #fff; }
+    .lang-native { display: block; font-size: 1.1rem; font-weight: 700; margin-bottom: 0.2rem; }
+    .lang-english { font-size: 0.75rem; opacity: 0.8; }
+    .lang-continue { width: 100%; padding: 0.85rem; background: #2e7d32; color: #fff; border: none; border-radius: 12px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+    .lang-continue:hover { background: #1b5e20; }
+    .lang-continue:disabled { background: #aaa; cursor: not-allowed; }
+  </style>
+</head>
+<body class="lang-page">
+  <div class="lang-box">
+    <div class="lang-logo">🌾 AgriHub</div>
+    <p class="lang-sub">AI-Powered Smart Agriculture Platform</p>
+    <h2 class="lang-heading">🌐 Select Your Language / अपनी भाषा चुनें</h2>
+
+    <div class="lang-grid">
+      <button class="lang-btn" onclick="selectLang(this,'en')"><span class="lang-native">English</span><span class="lang-english">English</span></button>
+      <button class="lang-btn" onclick="selectLang(this,'hi')"><span class="lang-native">हिंदी</span><span class="lang-english">Hindi</span></button>
+      <button class="lang-btn" onclick="selectLang(this,'ta')"><span class="lang-native">தமிழ்</span><span class="lang-english">Tamil</span></button>
+      <button class="lang-btn" onclick="selectLang(this,'te')"><span class="lang-native">తెలుగు</span><span class="lang-english">Telugu</span></button>
+      <button class="lang-btn" onclick="selectLang(this,'kn')"><span class="lang-native">ಕನ್ನಡ</span><span class="lang-english">Kannada</span></button>
+      <button class="lang-btn" onclick="selectLang(this,'ml')"><span class="lang-native">മലയാളം</span><span class="lang-english">Malayalam</span></button>
+      <button class="lang-btn" onclick="selectLang(this,'mr')"><span class="lang-native">मराठी</span><span class="lang-english">Marathi</span></button>
+      <button class="lang-btn" onclick="selectLang(this,'gu')"><span class="lang-native">ગુજરાતી</span><span class="lang-english">Gujarati</span></button>
+      <button class="lang-btn" onclick="selectLang(this,'pa')"><span class="lang-native">ਪੰਜਾਬੀ</span><span class="lang-english">Punjabi</span></button>
+      <button class="lang-btn" onclick="selectLang(this,'bn')"><span class="lang-native">বাংলা</span><span class="lang-english">Bengali</span></button>
+      <button class="lang-btn" onclick="selectLang(this,'or')"><span class="lang-native">ଓଡ଼ିଆ</span><span class="lang-english">Odia</span></button>
+      <button class="lang-btn" onclick="selectLang(this,'as')"><span class="lang-native">অসমীয়া</span><span class="lang-english">Assamese</span></button>
+      <button class="lang-btn" onclick="selectLang(this,'ur')"><span class="lang-native">اردو</span><span class="lang-english">Urdu</span></button>
+      <button class="lang-btn" onclick="selectLang(this,'sa')"><span class="lang-native">संस्कृत</span><span class="lang-english">Sanskrit</span></button>
+      <button class="lang-btn" onclick="selectLang(this,'ks')"><span class="lang-native">کٲشُر</span><span class="lang-english">Kashmiri</span></button>
+      <button class="lang-btn" onclick="selectLang(this,'sd')"><span class="lang-native">سنڌي</span><span class="lang-english">Sindhi</span></button>
+      <button class="lang-btn" onclick="selectLang(this,'ne')"><span class="lang-native">नेपाली</span><span class="lang-english">Nepali</span></button>
+      <button class="lang-btn" onclick="selectLang(this,'kok')"><span class="lang-native">कोंकणी</span><span class="lang-english">Konkani</span></button>
+      <button class="lang-btn" onclick="selectLang(this,'mai')"><span class="lang-native">मैथिली</span><span class="lang-english">Maithili</span></button>
+      <button class="lang-btn" onclick="selectLang(this,'doi')"><span class="lang-native">डोगरी</span><span class="lang-english">Dogri</span></button>
+      <button class="lang-btn" onclick="selectLang(this,'bho')"><span class="lang-native">भोजपुरी</span><span class="lang-english">Bhojpuri</span></button>
+      <button class="lang-btn" onclick="selectLang(this,'sat')"><span class="lang-native">ᱥᱟᱱᱛᱟᱲᱤ</span><span class="lang-english">Santali</span></button>
+    </div>
+
+    <button class="lang-continue" id="continueBtn" disabled onclick="goNext()">Continue →</button>
+  </div>
+
+  <script>
+    let selectedLang = null;
+
+    function selectLang(el, code) {
+      document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('selected'));
+      el.classList.add('selected');
+      selectedLang = code;
+      document.getElementById('continueBtn').disabled = false;
+    }
+
+    function goNext() {
+      if (!selectedLang) return;
+      localStorage.setItem('agrihub_lang', selectedLang);
+      window.location.href = '/login';
+    }
+
+    // Auto-select if already chosen
+    const saved = localStorage.getItem('agrihub_lang');
+    if (saved) {
+      const btns = document.querySelectorAll('.lang-btn');
+      btns.forEach(b => {
+        if (b.getAttribute('onclick').includes("'" + saved + "'")) {
+          b.classList.add('selected');
+          selectedLang = saved;
+          document.getElementById('continueBtn').disabled = false;
+        }
+      });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AgriHub – Smart Agriculture Platform</title>
+  <link rel="icon" type="image/svg+xml" href="/static/logo.svg"/>
+  <link rel="stylesheet" href="/static/style.css"/>
+  <link rel="stylesheet" href="/static/dashboard.css"/>
+</head>
+<body class="consumer-theme">
+
+<!-- TOPBAR -->
+<div class="topbar consumer-topbar">
+  <div class="topbar-left">
+    <button class="sidebar-toggle" onclick="toggleSidebar()">☰</button>
+    <span class="topbar-logo"><img src="/static/logo.svg" style="height:32px;vertical-align:middle;margin-right:6px;"/>AgriHub</span>
+  </div>
+  <div class="topbar-right">
+    <span id="locationDisplay" class="topbar-loc" onclick="openManualLocation()" title="Click to change">📍 Detecting...</span>
+    <div id="langSwitcherContainer"></div>
+    <span class="topbar-user">🛒 <span id="userName">Consumer</span></span>
+    <a href="/logout" class="topbar-logout">Logout</a>
+  </div>
+</div>
+
+<!-- SIDEBAR -->
+<div class="sidebar consumer-sidebar" id="sidebar">
+  <nav class="sidebar-nav">
+    <a class="nav-item active" onclick="showSection('dashboard')">🏠 Dashboard</a>
+    <a class="nav-item" onclick="showSection('marketplace')">🛒 Marketplace</a>
+    <a class="nav-item" onclick="showSection('prices')">💰 Live Prices</a>
+    <a class="nav-item" onclick="showSection('orders')">📦 My Orders</a>
+    <a class="nav-item" onclick="showSection('farmers')">👨🌾 Find Farmers</a>
+    <a class="nav-item" onclick="showSection('schemes')">🏛️ Schemes</a>
+    <a class="nav-item" onclick="showSection('community')">👥 Community</a>
+    <a class="nav-item" onclick="showSection('nearby')">📍 Nearby Markets</a>
+    <a class="nav-item" onclick="showSection('alerts')">🔔 Alerts</a>
+  </nav>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main-content" id="mainContent">
+
+  <!-- DASHBOARD HOME -->
+  <div class="section-panel active" id="sec-dashboard">
+    <div class="alerts-ticker" id="alertsTicker">Loading alerts...</div>
+    <div class="welcome-banner consumer-banner">
+      <div>
+        <h2>Welcome, <span id="welcomeName">Consumer</span>! 🛒</h2>
+        <p>Fresh produce directly from farmers near you</p>
+      </div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-icon">🥦</div><div class="stat-label">Products Available</div><div class="stat-value">120+</div></div>
+      <div class="stat-card"><div class="stat-icon">👨🌾</div><div class="stat-label">Farmers Connected</div><div class="stat-value">45+</div></div>
+      <div class="stat-card"><div class="stat-icon">💸</div><div class="stat-label">Avg Savings</div><div class="stat-value">30%</div></div>
+      <div class="stat-card"><div class="stat-icon">📦</div><div class="stat-label">My Orders</div><div class="stat-value">0</div></div>
+    </div>
+    <div class="dash-grid">
+      <div class="dash-card" onclick="showSection('marketplace')"><span>🛒</span><p>Marketplace</p></div>
+      <div class="dash-card" onclick="showSection('prices')"><span>💰</span><p>Live Prices</p></div>
+      <div class="dash-card" onclick="showSection('orders')"><span>📦</span><p>My Orders</p></div>
+      <div class="dash-card" onclick="showSection('farmers')"><span>👨🌾</span><p>Find Farmers</p></div>
+      <div class="dash-card" onclick="showSection('schemes')"><span>🏛️</span><p>Schemes</p></div>
+      <div class="dash-card" onclick="showSection('community')"><span>👥</span><p>Community</p></div>
+    </div>
+  </div>
+
+  <!-- MARKETPLACE -->
+  <div class="section-panel" id="sec-marketplace">
+    <h2 class="sec-title">🛒 Fresh Produce Order</h2>
+    <div class="form-card" style="margin-bottom:1.2rem;">
+      <h3 style="margin-bottom:1rem;color:#1565c0;font-size:1rem;">📝 What would you like to order?</h3>
+      <div class="form-row" style="margin-bottom:0.8rem;">
+        <select id="orderCategory" onchange="updateProduceList()">
+          <option value="">-- Category --</option>
+          <option value="Vegetables">🥦 Vegetables</option>
+          <option value="Fruits">🍎 Fruits</option>
+          <option value="Grains">🌾 Grains</option>
+          <option value="Pulses">🫘 Pulses</option>
+        </select>
+        <select id="orderProduce">
+          <option value="">-- Select Item --</option>
+        </select>
+        <input type="number" id="orderGrams" placeholder="Quantity (grams)" min="100" step="100"/>
+        <button class="btn consumer-btn" onclick="addToCart()">➕ Add to Cart</button>
+      </div>
+      <div id="cartMsg" style="font-size:0.85rem;color:#1565c0;min-height:1.2rem;"></div>
+    </div>
+    <div id="cartSection" style="display:none;">
+      <div class="form-card">
+        <h3 style="color:#1565c0;font-size:1rem;margin-bottom:0.8rem;">🛒 Your Cart</h3>
+        <div id="cartItems"></div>
+        <div id="cartTotal" style="font-weight:700;color:#1b5e20;margin-top:0.8rem;font-size:1rem;"></div>
+        <div style="margin-top:1rem;display:flex;gap:0.7rem;flex-wrap:wrap;">
+          <button class="btn consumer-btn" onclick="placeOrder()">✅ Place Order</button>
+          <button class="btn" style="background:#e53935;" onclick="clearCart()">🗑️ Clear Cart</button>
+        </div>
+      </div>
+    </div>
+    <div id="orderConfirm" class="result-area"></div>
+  </div>
+
+  <!-- LIVE PRICES -->
+  <div class="section-panel" id="sec-prices">
+    <h2 class="sec-title">💰 Live Market Prices</h2>
+    <div class="filter-row">
+      <input type="text" id="priceSearch" placeholder="🔍 Search market..." oninput="filterPrices()"/>
+      <select id="priceState" onchange="filterPrices()">
+        <option value="">All States</option>
+        <option>Tamil Nadu</option><option>Maharashtra</option><option>Karnataka</option>
+        <option>Andhra Pradesh</option><option>Telangana</option><option>Gujarat</option>
+        <option>Punjab</option><option>Uttar Pradesh</option>
+      </select>
+      <button class="btn consumer-btn" onclick="getBestMarket()">Load Prices</button>
+    </div>
+    <div id="pricesResult" class="result-area"></div>
+  </div>
+
+  <!-- ORDERS -->
+  <div class="section-panel" id="sec-orders">
+    <h2 class="sec-title">📦 My Orders</h2>
+    <div id="ordersResult" class="result-area">
+      <div style="text-align:center; padding:2rem; color:#888;">
+        <div style="font-size:3rem;">📦</div>
+        <p>No orders yet. Visit the <a onclick="showSection('marketplace')" style="color:#1565c0;cursor:pointer;">Marketplace</a> to order fresh produce!</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- FIND FARMERS -->
+  <div class="section-panel" id="sec-farmers">
+    <h2 class="sec-title">👨🌾 Find Farmers Near You</h2>
+    <div id="farmersResult" class="result-area"></div>
+  </div>
+
+  <!-- SCHEMES -->
+  <div class="section-panel" id="sec-schemes">
+    <h2 class="sec-title">🏛️ Government Schemes</h2>
+    <div id="schemesResult" class="result-area"></div>
+  </div>
+
+  <!-- COMMUNITY -->
+  <div class="section-panel" id="sec-community">
+    <h2 class="sec-title">👥 Community Forum</h2>
+    <div class="form-card">
+      <div class="form-row">
+        <input type="text" id="postMsg" placeholder="Share your experience..."/>
+        <button class="btn consumer-btn" onclick="addPost()">Post</button>
+      </div>
+    </div>
+    <div id="communityResult" class="result-area"></div>
+  </div>
+
+  <!-- NEARBY MARKETS -->
+  <div class="section-panel" id="sec-nearby">
+    <h2 class="sec-title">📍 Nearby Market Prices</h2>
+    <div class="form-card" style="margin-bottom:1rem;">
+      <div class="form-row">
+        <span id="locationDisplay2" style="font-size:0.9rem;color:#555;">📍 Detecting location...</span>
+        <button class="btn consumer-btn" id="detectLocBtn" onclick="detectLocation()">Detect My Location</button>
+        <button class="btn" style="background:#1976d2;" onclick="openManualLocation()">Change Location</button>
+      </div>
+    </div>
+    <div id="nearbyMarketsResult" class="result-area"><p style="color:#888;">📍 Detecting your location to load nearby markets...</p></div>
+  </div>
+
+  <!-- ALERTS -->
+  <div class="section-panel" id="sec-alerts">
+    <h2 class="sec-title">🔔 Smart Alerts</h2>
+    <div id="alertsResult" class="result-area"></div>
+  </div>
+
+</div>
+
+<!-- CHATBOT -->
+<div class="chatbot-toggle consumer-chat-toggle" onclick="toggleChat()">🤖</div>
+<div class="chatbot-box consumer-chatbot" id="chatBox">
+  <div class="chat-header" style="background:#1565c0;">AgriBot 🛒 <span onclick="toggleChat()" style="cursor:pointer;float:right;">✕</span></div>
+  <div class="chat-messages" id="chatMessages"></div>
+  <div class="chat-input-row">
+    <input type="text" id="chatInput" placeholder="Ask about prices, produce..." onkeydown="if(event.key==='Enter') sendChat()"/>
+    <button onclick="sendChat()" style="background:#1565c0;">➤</button>
+  </div>
+</div>
+
+<script src="/static/i18n.js"></script>
+<script src="/static/location.js"></script>
+<script src="/static/dashboard.js"></script>
+<script>
+  fetch('/api/me').then(r=>r.json()).then(d=>{
+    if(d.name){ document.getElementById('userName').textContent=d.name; document.getElementById('welcomeName').textContent=d.name; }
+  });
+  renderLangSwitcher('langSwitcherContainer');
+  applyTranslations();
+  loadAlerts(); loadSchemes(); loadPosts(); loadMarketplace(); loadFarmers(); getBestMarket();
+</script>
+</body>
+</html>

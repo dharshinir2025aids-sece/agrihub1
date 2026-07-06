@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AgriHub – Smart Agriculture Platform</title>
+  <link rel="icon" type="image/svg+xml" href="/static/logo.svg"/>
+  <link rel="stylesheet" href="/static/style.css"/>
+  <link rel="stylesheet" href="/static/dashboard.css"/>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-left">
+    <button class="sidebar-toggle" onclick="toggleSidebar()">☰</button>
+    <span class="topbar-logo"><img src="/static/logo.svg" style="height:32px;vertical-align:middle;margin-right:6px;"/>AgriHub</span>
+  </div>
+  <div class="topbar-right">
+    <span id="locationDisplay" class="topbar-loc" onclick="openManualLocation()" title="Click to change">📍 Detecting...</span>
+    <div id="langSwitcherContainer"></div>
+    <span class="topbar-user">👨🌾 <span id="userName">Farmer</span></span>
+    <a href="/logout" class="topbar-logout" data-i18n="logout">Logout</a>
+  </div>
+</div>
+
+<!-- SIDEBAR -->
+<div class="sidebar" id="sidebar">
+  <nav class="sidebar-nav">
+    <a class="nav-item active" onclick="showSection('dashboard')">🏠 Dashboard</a>
+    <a class="nav-item" onclick="showSection('market')">💰 Best Market</a>
+    <a class="nav-item" onclick="showSection('predict')">📈 Price Predict</a>
+    <a class="nav-item" onclick="showSection('crop')">🌱 Crop Recommend</a>
+    <a class="nav-item" onclick="showSection('disease')">🍃 Disease Detect</a>
+    <a class="nav-item" onclick="showSection('schemes')">🏛️ Schemes</a>
+    <a class="nav-item" onclick="showSection('planner')">📅 Year Planner</a>
+    <a class="nav-item" onclick="showSection('expenses')">💸 Expenses</a>
+    <a class="nav-item" onclick="showSection('vehicle')">🚚 Vehicle</a>
+    <a class="nav-item" onclick="showSection('experts')">👨🔬 Experts</a>
+    <a class="nav-item" onclick="showSection('community')">👥 Community</a>
+    <a class="nav-item" onclick="showSection('mapview')">🗺️ Market Map</a>
+    <a class="nav-item" onclick="showSection('nearby')">📍 Nearby Markets</a>
+    <a class="nav-item" onclick="showSection('alerts')">🔔 Alerts</a>
+  </nav>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main-content" id="mainContent">
+
+  <!-- DASHBOARD HOME -->
+  <div class="section-panel active" id="sec-dashboard">
+    <div class="alerts-ticker" id="alertsTicker">Loading alerts...</div>
+    <div class="welcome-banner">
+      <div>
+        <h2>Welcome back, <span id="welcomeName">Farmer</span>! 👋</h2>
+        <p>Here's your farm overview for today</p>
+      </div>
+      <div class="weather-widget" id="weatherWidget">🌤️ Loading weather...</div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-icon">💰</div><div class="stat-label">Best Market Today</div><div class="stat-value" id="statMarket">Salem</div></div>
+      <div class="stat-card"><div class="stat-icon">📈</div><div class="stat-label">Avg Price (Tomato)</div><div class="stat-value">₹25/kg</div></div>
+      <div class="stat-card"><div class="stat-icon">🌡️</div><div class="stat-label">Today's Weather</div><div class="stat-value" id="statWeather">28°C</div></div>
+      <div class="stat-card"><div class="stat-icon">🔔</div><div class="stat-label">Active Alerts</div><div class="stat-value">3</div></div>
+    </div>
+    <div class="dash-grid">
+      <div class="dash-card" onclick="showSection('market')"><span>💰</span><p>Best Market</p></div>
+      <div class="dash-card" onclick="showSection('predict')"><span>📈</span><p>Price Predict</p></div>
+      <div class="dash-card" onclick="showSection('crop')"><span>🌱</span><p>Crop Recommend</p></div>
+      <div class="dash-card" onclick="showSection('disease')"><span>🍃</span><p>Disease Detect</p></div>
+      <div class="dash-card" onclick="showSection('schemes')"><span>🏛️</span><p>Schemes</p></div>
+      <div class="dash-card" onclick="showSection('planner')"><span>📅</span><p>Year Planner</p></div>
+      <div class="dash-card" onclick="showSection('expenses')"><span>💸</span><p>Expenses</p></div>
+      <div class="dash-card" onclick="showSection('mapview')"><span>🗺️</span><p>Market Map</p></div>
+    </div>
+  </div>
+
+  <!-- BEST MARKET -->
+  <div class="section-panel" id="sec-market">
+    <h2 class="sec-title">💰 Best Market Recommendation</h2>
+    <div class="filter-row">
+      <input type="text" id="marketSearch" placeholder="🔍 Search market or state..." oninput="filterMarkets()"/>
+      <select id="marketState" onchange="filterMarkets()">
+        <option value="">All States</option>
+        <option>Tamil Nadu</option><option>Maharashtra</option><option>Uttar Pradesh</option>
+        <option>Karnataka</option><option>Andhra Pradesh</option><option>Telangana</option>
+        <option>Rajasthan</option><option>Gujarat</option><option>Punjab</option>
+        <option>Haryana</option><option>Madhya Pradesh</option><option>West Bengal</option>
+        <option>Bihar</option><option>Odisha</option><option>Kerala</option>
+      </select>
+      <button class="btn" onclick="getBestMarket()">Find Best Market</button>
+    </div>
+    <div id="marketResult" class="result-area"></div>
+  </div>
+
+  <!-- PRICE PREDICTION -->
+  <div class="section-panel" id="sec-predict">
+    <h2 class="sec-title">📈 Price Prediction</h2>
+    <div class="form-card">
+      <div class="form-row">
+        <select id="predCrop"><option value="tomato">Tomato</option><option value="onion">Onion</option><option value="rice">Rice</option><option value="wheat">Wheat</option><option value="maize">Maize</option><option value="cotton">Cotton</option></select>
+        <input type="number" id="predDays" placeholder="Days ahead (e.g. 30)" min="1" max="365"/>
+        <button class="btn" onclick="predictPrice()">Predict</button>
+      </div>
+      <div id="predictResult" class="result-area"></div>
+    </div>
+  </div>
+
+  <!-- CROP RECOMMENDATION (IMAGE BASED) -->
+  <div class="section-panel" id="sec-crop">
+    <h2 class="sec-title">🌱 Crop Recommendation from Soil Image</h2>
+    <div class="form-card">
+      <div class="upload-zone" id="soilUploadZone" onclick="document.getElementById('soilImg').click()">
+        <div class="upload-icon">🖼️</div>
+        <p>Click or drag & drop your <strong>soil image</strong> here</p>
+        <p class="upload-hint">Supports JPG, PNG – AI will analyze soil color & texture</p>
+        <input type="file" id="soilImg" accept="image/*" style="display:none" onchange="previewSoil(this)"/>
+      </div>
+      <div id="soilPreview" style="display:none; margin:1rem 0;">
+        <img id="soilImgPreview" style="max-width:200px; border-radius:10px; border:2px solid #c8e6c9;"/>
+      </div>
+      <button class="btn" onclick="analyzeSoilImage()" style="margin-top:0.8rem;">🔍 Analyze Soil & Recommend Crop</button>
+      <div id="cropResult" class="result-area"></div>
+    </div>
+  </div>
+
+  <!-- DISEASE DETECTION -->
+  <div class="section-panel" id="sec-disease">
+    <h2 class="sec-title">🍃 Crop Disease Detection</h2>
+    <div class="form-card">
+      <div class="upload-zone" onclick="document.getElementById('diseaseImg').click()">
+        <div class="upload-icon">📷</div>
+        <p>Upload a <strong>crop leaf image</strong> for AI disease detection</p>
+        <input type="file" id="diseaseImg" accept="image/*" style="display:none" onchange="previewDisease(this)"/>
+      </div>
+      <div id="diseasePreview" style="display:none; margin:1rem 0;">
+        <img id="diseaseImgPreview" style="max-width:200px; border-radius:10px; border:2px solid #c8e6c9;"/>
+      </div>
+      <button class="btn" onclick="detectDisease()" style="margin-top:0.8rem;">🔍 Detect Disease</button>
+      <div id="diseaseResult" class="result-area"></div>
+    </div>
+  </div>
+
+  <!-- SCHEMES -->
+  <div class="section-panel" id="sec-schemes">
+    <h2 class="sec-title">🏛️ Government Schemes</h2>
+    <div id="schemesResult" class="result-area"></div>
+  </div>
+
+  <!-- YEAR PLANNER -->
+  <div class="section-panel" id="sec-planner">
+    <h2 class="sec-title">📅 Year Planner</h2>
+    <div class="form-card">
+      <div class="form-row">
+        <select id="soilType"><option value="loamy">Loamy</option><option value="clay">Clay</option><option value="sandy">Sandy</option><option value="black">Black Cotton</option></select>
+        <select id="region"><option value="south">South India</option><option value="north">North India</option><option value="east">East India</option><option value="west">West India</option></select>
+        <button class="btn" onclick="getYearPlan()">Generate Plan</button>
+      </div>
+      <div id="plannerResult" class="result-area"></div>
+    </div>
+  </div>
+
+  <!-- EXPENSES -->
+  <div class="section-panel" id="sec-expenses">
+    <h2 class="sec-title">💸 Expense Tracker</h2>
+    <div class="form-card">
+      <div class="form-row">
+        <input type="text" id="expItem" placeholder="Item (e.g. Fertilizer)"/>
+        <input type="number" id="expAmount" placeholder="Amount (₹)"/>
+        <input type="date" id="expDate"/>
+        <button class="btn" onclick="addExpense()">Add</button>
+      </div>
+    </div>
+    <div id="expenseResult" class="result-area"></div>
+  </div>
+
+  <!-- VEHICLE -->
+  <div class="section-panel" id="sec-vehicle">
+    <h2 class="sec-title">🚚 Vehicle Booking</h2>
+    <div class="form-card">
+      <div class="form-row">
+        <select id="vehicleType"><option value="mini-truck">Mini Truck</option><option value="tractor">Tractor</option><option value="large-truck">Large Truck</option></select>
+        <input type="number" id="vehicleDist" placeholder="Distance (km)"/>
+        <button class="btn" onclick="bookVehicle()">Book Vehicle</button>
+      </div>
+      <div id="vehicleResult" class="result-area"></div>
+    </div>
+  </div>
+
+  <!-- EXPERTS -->
+  <div class="section-panel" id="sec-experts">
+    <h2 class="sec-title">👨🔬 Connect with Experts</h2>
+    <div id="expertsResult" class="result-area"></div>
+  </div>
+
+  <!-- COMMUNITY -->
+  <div class="section-panel" id="sec-community">
+    <h2 class="sec-title">👥 Community Forum</h2>
+    <div class="form-card">
+      <div class="form-row">
+        <input type="text" id="postMsg" placeholder="Share your experience or tip..."/>
+        <button class="btn" onclick="addPost()">Post</button>
+      </div>
+    </div>
+    <div id="communityResult" class="result-area"></div>
+  </div>
+
+  <!-- MAP -->
+  <div class="section-panel" id="sec-mapview">
+    <h2 class="sec-title">🗺️ All India Market Map</h2>
+    <button class="btn" onclick="loadMap()" style="margin-bottom:1rem;">Show Markets on Map</button>
+    <div id="mapContainer" style="height:500px; border-radius:14px; overflow:hidden;"></div>
+  </div>
+
+  <!-- NEARBY MARKETS -->
+  <div class="section-panel" id="sec-nearby">
+    <h2 class="sec-title" data-i18n="nearbyTitle">📍 Nearby Market Prices</h2>
+    <div class="form-card" style="margin-bottom:1rem;">
+      <div class="form-row">
+        <span id="locationDisplay2" style="font-size:0.9rem;color:#555;">📍 Detecting location...</span>
+        <button class="btn" id="detectLocBtn" onclick="detectLocation()" data-i18n="detectLocation">Detect My Location</button>
+        <button class="btn" style="background:#558b2f;" onclick="openManualLocation()" data-i18n="changeLocation">Change Location</button>
+      </div>
+    </div>
+    <div id="nearbyMarketsResult" class="result-area"><p style="color:#888;">📍 Detecting your location to load nearby markets...</p></div>
+  </div>
+
+  <!-- ALERTS -->
+  <div class="section-panel" id="sec-alerts">
+    <h2 class="sec-title">🔔 Smart Alerts</h2>
+    <div id="alertsResult" class="result-area"></div>
+  </div>
+
+</div>
+
+<!-- CHATBOT -->
+<div class="chatbot-toggle" onclick="toggleChat()">🤖</div>
+<div class="chatbot-box" id="chatBox">
+  <div class="chat-header">AgriBot 🌾 <span onclick="toggleChat()" style="cursor:pointer;float:right;">✕</span></div>
+  <div class="chat-messages" id="chatMessages"></div>
+  <div class="chat-input-row">
+    <input type="text" id="chatInput" placeholder="Ask anything..." onkeydown="if(event.key==='Enter') sendChat()"/>
+    <button onclick="sendChat()">➤</button>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="/static/i18n.js"></script>
+<script src="/static/location.js"></script>
+<script src="/static/dashboard.js"></script>
+<script>
+  fetch('/api/me').then(r=>r.json()).then(d=>{
+    if(d.name){ document.getElementById('userName').textContent=d.name; document.getElementById('welcomeName').textContent=d.name; }
+  });
+  renderLangSwitcher('langSwitcherContainer');
+  applyTranslations();
+  loadAlerts(); loadSchemes(); loadExperts(); loadPosts(); loadExpenses(); getBestMarket();
+</script>
+</body>
+</html>

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AgriHub – Smart Agriculture Platform</title>
+  <link rel="stylesheet" href="/static/style.css"/>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="logo">🌾 AgriHub</div>
+  <ul class="nav-links">
+    <li><a href="#market">Market</a></li>
+    <li><a href="#predict">Predict</a></li>
+    <li><a href="#crop">Crop</a></li>
+    <li><a href="#disease">Disease</a></li>
+    <li><a href="#schemes">Schemes</a></li>
+    <li><a href="#planner">Planner</a></li>
+    <li><a href="#expenses">Expenses</a></li>
+    <li><a href="#community">Community</a></li>
+    <li><a href="#map">Map</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <h1>🌾 AgriHub</h1>
+  <p>AI-Powered Smart Agriculture Platform for Indian Farmers</p>
+  <div class="alerts-bar" id="alertsBar">Loading alerts...</div>
+</section>
+
+<!-- BEST MARKET -->
+<section class="section" id="market">
+  <h2>💰 Best Market Recommendation</h2>
+  <button class="btn" onclick="getBestMarket()">Find Best Market</button>
+  <div id="marketResult" class="result-box"></div>
+</section>
+
+<!-- PRICE PREDICTION -->
+<section class="section" id="predict">
+  <h2>📈 Price Prediction</h2>
+  <div class="form-row">
+    <select id="predCrop">
+      <option value="tomato">Tomato</option>
+      <option value="onion">Onion</option>
+      <option value="rice">Rice</option>
+      <option value="wheat">Wheat</option>
+    </select>
+    <input type="number" id="predDays" placeholder="Days ahead (e.g. 30)" min="1" max="365"/>
+    <button class="btn" onclick="predictPrice()">Predict</button>
+  </div>
+  <div id="predictResult" class="result-box"></div>
+</section>
+
+<!-- CROP RECOMMENDATION -->
+<section class="section" id="crop">
+  <h2>🌱 Crop Recommendation</h2>
+  <div class="form-grid">
+    <input type="number" id="cropN" placeholder="Nitrogen (N)"/>
+    <input type="number" id="cropP" placeholder="Phosphorus (P)"/>
+    <input type="number" id="cropK" placeholder="Potassium (K)"/>
+    <input type="number" id="cropPh" placeholder="pH (e.g. 6.5)" step="0.1"/>
+    <input type="number" id="cropRain" placeholder="Rainfall (mm)"/>
+    <button class="btn" onclick="getCropRecommend()">Recommend Crop</button>
+  </div>
+  <div id="cropResult" class="result-box"></div>
+</section>
+
+<!-- DISEASE DETECTION -->
+<section class="section" id="disease">
+  <h2>🍃 Crop Disease Detection</h2>
+  <div class="form-row">
+    <input type="file" id="diseaseImg" accept="image/*"/>
+    <button class="btn" onclick="detectDisease()">Detect Disease</button>
+  </div>
+  <div id="diseaseResult" class="result-box"></div>
+</section>
+
+<!-- GOVERNMENT SCHEMES -->
+<section class="section" id="schemes">
+  <h2>🏛️ Government Schemes</h2>
+  <button class="btn" onclick="loadSchemes()">Load Schemes</button>
+  <div id="schemesResult" class="result-box"></div>
+</section>
+
+<!-- YEAR PLANNER -->
+<section class="section" id="planner">
+  <h2>📅 Year Planner</h2>
+  <div class="form-row">
+    <select id="soilType">
+      <option value="loamy">Loamy</option>
+      <option value="clay">Clay</option>
+      <option value="sandy">Sandy</option>
+    </select>
+    <select id="region">
+      <option value="south">South India</option>
+      <option value="north">North India</option>
+      <option value="east">East India</option>
+    </select>
+    <button class="btn" onclick="getYearPlan()">Generate Plan</button>
+  </div>
+  <div id="plannerResult" class="result-box"></div>
+</section>
+
+<!-- EXPENSE TRACKER -->
+<section class="section" id="expenses">
+  <h2>💸 Expense Tracker</h2>
+  <div class="form-row">
+    <input type="text" id="expItem" placeholder="Item (e.g. Fertilizer)"/>
+    <input type="number" id="expAmount" placeholder="Amount (₹)"/>
+    <input type="date" id="expDate"/>
+    <button class="btn" onclick="addExpense()">Add</button>
+    <button class="btn secondary" onclick="loadExpenses()">View All</button>
+  </div>
+  <div id="expenseResult" class="result-box"></div>
+</section>
+
+<!-- VEHICLE BOOKING -->
+<section class="section" id="vehicle">
+  <h2>🚚 Vehicle Booking</h2>
+  <div class="form-row">
+    <select id="vehicleType">
+      <option value="mini-truck">Mini Truck</option>
+      <option value="tractor">Tractor</option>
+      <option value="large-truck">Large Truck</option>
+    </select>
+    <input type="number" id="vehicleDist" placeholder="Distance (km)"/>
+    <button class="btn" onclick="bookVehicle()">Book Vehicle</button>
+  </div>
+  <div id="vehicleResult" class="result-box"></div>
+</section>
+
+<!-- EXPERTS -->
+<section class="section" id="experts">
+  <h2>👨‍🌾 Connect with Experts</h2>
+  <button class="btn" onclick="loadExperts()">Find Experts</button>
+  <div id="expertsResult" class="result-box"></div>
+</section>
+
+<!-- COMMUNITY FORUM -->
+<section class="section" id="community">
+  <h2>👥 Community Forum</h2>
+  <div class="form-row">
+    <input type="text" id="postUser" placeholder="Your name"/>
+    <input type="text" id="postMsg" placeholder="Share your experience..."/>
+    <button class="btn" onclick="addPost()">Post</button>
+    <button class="btn secondary" onclick="loadPosts()">View Posts</button>
+  </div>
+  <div id="communityResult" class="result-box"></div>
+</section>
+
+<!-- MAP -->
+<section class="section" id="map">
+  <h2>🗺️ Nearby Markets Map</h2>
+  <button class="btn" onclick="loadMap()">Show Map</button>
+  <div id="mapContainer" style="height:400px; margin-top:1rem; border-radius:12px; overflow:hidden;"></div>
+</section>
+
+<!-- CHATBOT -->
+<div class="chatbot-toggle" onclick="toggleChat()">🤖</div>
+<div class="chatbot-box" id="chatBox">
+  <div class="chat-header">AgriBot <span onclick="toggleChat()" style="cursor:pointer;float:right;">✕</span></div>
+  <div class="chat-messages" id="chatMessages"></div>
+  <div class="chat-input-row">
+    <input type="text" id="chatInput" placeholder="Ask about crops, prices..." onkeydown="if(event.key==='Enter') sendChat()"/>
+    <button onclick="sendChat()">➤</button>
+  </div>
+</div>
+
+<footer class="footer">
+  <p>🌾 AgriHub – Empowering Farmers with AI | Built with ❤️ for Indian Agriculture</p>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

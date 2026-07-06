@@ -1,0 +1,397 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Segoe UI', sans-serif;
+  min-height: 100vh;
+}
+
+/* ─── ROLE SELECTION PAGE ─── */
+.role-page {
+  background: linear-gradient(135deg, #1b5e20 0%, #2e7d32 40%, #388e3c 70%, #66bb6a 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+}
+
+.role-container {
+  text-align: center;
+  max-width: 780px;
+  width: 100%;
+}
+
+.role-logo {
+  font-size: 2rem;
+  font-weight: 800;
+  color: #fff;
+  margin-bottom: 0.4rem;
+  letter-spacing: 1px;
+}
+
+.role-tagline {
+  color: #c8e6c9;
+  font-size: 1rem;
+  margin-bottom: 2.5rem;
+}
+
+.role-heading {
+  color: #fff;
+  font-size: 1.6rem;
+  margin-bottom: 1.8rem;
+  font-weight: 600;
+}
+
+.role-cards {
+  display: flex;
+  gap: 1.8rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.role-card {
+  background: rgba(255,255,255,0.97);
+  border-radius: 20px;
+  padding: 2.5rem 2rem;
+  width: 300px;
+  text-decoration: none;
+  color: #1a3a1a;
+  transition: transform 0.25s, box-shadow 0.25s;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.role-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 16px 48px rgba(0,0,0,0.28);
+}
+
+.role-icon {
+  font-size: 4rem;
+  line-height: 1;
+}
+
+.role-card h3 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #1b5e20;
+}
+
+.role-card p {
+  font-size: 0.88rem;
+  color: #555;
+  text-align: center;
+  line-height: 1.5;
+}
+
+.role-btn {
+  margin-top: 0.6rem;
+  padding: 0.6rem 1.4rem;
+  border-radius: 30px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #fff;
+}
+
+.farmer-card .role-btn { background: #2e7d32; }
+.consumer-card .role-btn { background: #1565c0; }
+
+.farmer-card:hover .role-btn { background: #1b5e20; }
+.consumer-card:hover .role-btn { background: #0d47a1; }
+
+.role-footer {
+  color: #c8e6c9;
+  font-size: 0.82rem;
+  margin-top: 2.5rem;
+}
+
+/* ─── AUTH PAGES (FARMER / CONSUMER) ─── */
+.farmer-page {
+  background: linear-gradient(135deg, #e8f5e9, #f1f8e9);
+}
+
+.consumer-page {
+  background: linear-gradient(135deg, #e3f2fd, #e8eaf6);
+}
+
+.auth-wrapper {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* LEFT PANEL */
+.auth-left {
+  width: 42%;
+  padding: 3rem 2.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  color: #fff;
+}
+
+.farmer-left { background: linear-gradient(160deg, #1b5e20, #388e3c); }
+.consumer-left { background: linear-gradient(160deg, #0d47a1, #1565c0); }
+
+.auth-brand {
+  font-size: 1.5rem;
+  font-weight: 800;
+  margin-bottom: 2rem;
+  letter-spacing: 1px;
+}
+
+.auth-illustration {
+  font-size: 5rem;
+  margin-bottom: 1.2rem;
+  line-height: 1;
+}
+
+.auth-left h2 {
+  font-size: 1.8rem;
+  margin-bottom: 0.8rem;
+}
+
+.auth-left p {
+  font-size: 0.95rem;
+  opacity: 0.88;
+  line-height: 1.6;
+  margin-bottom: 1.5rem;
+}
+
+.auth-features {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin-bottom: 2rem;
+}
+
+.auth-features li {
+  font-size: 0.9rem;
+  opacity: 0.92;
+}
+
+.back-link {
+  color: rgba(255,255,255,0.75);
+  text-decoration: none;
+  font-size: 0.85rem;
+  margin-top: auto;
+  transition: color 0.2s;
+}
+.back-link:hover { color: #fff; }
+
+/* RIGHT PANEL */
+.auth-right {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 3rem 3.5rem;
+  background: #fff;
+  overflow-y: auto;
+}
+
+/* TABS */
+.auth-tabs {
+  display: flex;
+  gap: 0;
+  margin-bottom: 1.8rem;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1.5px solid #e0e0e0;
+  width: fit-content;
+}
+
+.tab-btn {
+  padding: 0.6rem 2rem;
+  border: none;
+  background: #f5f5f5;
+  color: #666;
+  font-size: 0.95rem;
+  cursor: pointer;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+
+.farmer-page .tab-btn.active {
+  background: #2e7d32;
+  color: #fff;
+}
+
+.consumer-page .tab-btn.active {
+  background: #1565c0;
+  color: #fff;
+}
+
+/* FORM */
+.auth-form h3 {
+  font-size: 1.4rem;
+  margin-bottom: 1.2rem;
+  color: #1a1a1a;
+}
+
+.hidden { display: none !important; }
+
+.input-group {
+  margin-bottom: 1rem;
+}
+
+.input-group label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #444;
+  margin-bottom: 0.35rem;
+}
+
+.input-group input,
+.input-group select {
+  width: 100%;
+  padding: 0.65rem 0.9rem;
+  border: 1.5px solid #ddd;
+  border-radius: 9px;
+  font-size: 0.92rem;
+  outline: none;
+  transition: border-color 0.2s;
+  color: #222;
+  background: #fafafa;
+}
+
+.farmer-page .input-group input:focus,
+.farmer-page .input-group select:focus { border-color: #2e7d32; background: #fff; }
+
+.consumer-page .input-group input:focus,
+.consumer-page .input-group select:focus { border-color: #1565c0; background: #fff; }
+
+.pass-wrap {
+  position: relative;
+}
+
+.pass-wrap input { padding-right: 2.8rem; }
+
+.eye-toggle {
+  position: absolute;
+  right: 0.8rem;
+  top: 50%;
+  transform: translateY(-50%);
+  cursor: pointer;
+  font-size: 1rem;
+  user-select: none;
+}
+
+.input-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.2rem;
+  font-size: 0.85rem;
+}
+
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: #555;
+  cursor: pointer;
+}
+
+.forgot-link {
+  color: #888;
+  text-decoration: none;
+  font-size: 0.83rem;
+}
+.forgot-link:hover { text-decoration: underline; }
+
+/* AUTH BUTTON */
+.auth-btn {
+  width: 100%;
+  padding: 0.75rem;
+  border: none;
+  border-radius: 10px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.1s;
+  margin-bottom: 1rem;
+}
+
+.auth-btn:active { transform: scale(0.98); }
+.farmer-btn { background: #2e7d32; }
+.farmer-btn:hover { background: #1b5e20; }
+.consumer-btn { background: #1565c0; }
+.consumer-btn:hover { background: #0d47a1; }
+
+/* DIVIDER */
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin: 0.8rem 0;
+  color: #aaa;
+  font-size: 0.82rem;
+}
+.divider::before, .divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: #e0e0e0;
+}
+
+/* SOCIAL BUTTONS */
+.social-btns {
+  display: flex;
+  gap: 0.8rem;
+  margin-bottom: 1rem;
+}
+
+.social-btn {
+  flex: 1;
+  padding: 0.6rem;
+  border: 1.5px solid #ddd;
+  border-radius: 9px;
+  background: #fff;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: background 0.2s;
+  color: #333;
+}
+.social-btn:hover { background: #f5f5f5; }
+
+/* MESSAGE */
+.auth-msg {
+  padding: 0.6rem 0.9rem;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  margin-bottom: 0.8rem;
+  display: none;
+}
+.auth-msg.error { display: block; background: #ffebee; color: #c62828; border-left: 3px solid #e53935; }
+.auth-msg.success { display: block; background: #e8f5e9; color: #2e7d32; border-left: 3px solid #43a047; }
+
+/* SWITCH TEXT */
+.switch-text {
+  text-align: center;
+  font-size: 0.88rem;
+  color: #666;
+  margin-top: 0.5rem;
+}
+.switch-text a {
+  cursor: pointer;
+  font-weight: 600;
+  text-decoration: underline;
+}
+.farmer-page .switch-text a { color: #2e7d32; }
+.consumer-page .switch-text a { color: #1565c0; }
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  .auth-wrapper { flex-direction: column; }
+  .auth-left { width: 100%; padding: 2rem 1.5rem; text-align: center; }
+  .auth-illustration { font-size: 3.5rem; }
+  .auth-features { display: none; }
+  .auth-right { padding: 2rem 1.5rem; }
+  .role-cards { flex-direction: column; align-items: center; }
+  .role-card { width: 100%; max-width: 320px; }
+}
