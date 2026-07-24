@@ -5,12 +5,31 @@ function show(id, html) {
   el.classList.add('show');
 }
 
+function notifyError(err) {
+  console.error('AgriHub request failed:', err);
+  const msg = (err && err.message) ? err.message : 'Something went wrong. Please try again.';
+  alert('⚠️ ' + msg);
+}
+
 async function api(url, method = 'GET', body = null) {
   const opts = { method, headers: { 'Content-Type': 'application/json' } };
   if (body) opts.body = JSON.stringify(body);
   const res = await fetch(url, opts);
-  return res.json();
+  const text = await res.text();
+  let data = null;
+  if (text) {
+    try { data = JSON.parse(text); } catch { data = null; }
+  }
+  if (!res.ok) {
+    const message = (data && data.message) ? data.message : `Request failed (${res.status})`;
+    throw new Error(message);
+  }
+  if (data === null) throw new Error('Server returned an invalid response.');
+  return data;
 }
+
+// Surface otherwise-silent async failures instead of swallowing them.
+window.addEventListener('unhandledrejection', e => notifyError(e.reason));
 
 // ALERTS
 async function loadAlerts() {

@@ -3,7 +3,13 @@
 const LOC_KEY = 'agrihub_location';
 
 function getStoredLocation() {
-  try { return JSON.parse(localStorage.getItem(LOC_KEY)); } catch { return null; }
+  try {
+    return JSON.parse(localStorage.getItem(LOC_KEY));
+  } catch (e) {
+    console.warn('Could not parse stored location, clearing it.', e);
+    localStorage.removeItem(LOC_KEY);
+    return null;
+  }
 }
 
 function storeLocation(loc) {
@@ -43,7 +49,8 @@ async function reverseGeocode(lat, lng) {
     loadNearbyMarkets(lat, lng);
     if (document.getElementById('detectLocBtn')) document.getElementById('detectLocBtn').textContent = t('detectLocation');
     showLocationToast(`${t('locationSet')}: ${loc.label}`);
-  } catch {
+  } catch (e) {
+    console.warn('Reverse geocoding failed, falling back to IP location.', e);
     fallbackIPLocation();
   }
 }
@@ -56,7 +63,8 @@ async function fallbackIPLocation() {
     const loc = { lat: data.latitude, lng: data.longitude, city: data.city, state: data.region, label: `${data.city}, ${data.region}` };
     storeLocation(loc);
     loadNearbyMarkets(loc.lat, loc.lng);
-  } catch {
+  } catch (e) {
+    console.warn('IP-based location lookup failed, using default location.', e);
     const loc = { city: 'Salem', state: 'Tamil Nadu', label: 'Salem, Tamil Nadu', lat: 11.6643, lng: 78.1460 };
     storeLocation(loc);
   }
@@ -79,16 +87,21 @@ function openManualLocation() {
       } else {
         alert('Location not found. Try a different name.');
       }
-    }).catch(() => alert('Could not find location.'));
+    }).catch(e => {
+      console.error('Manual location lookup failed.', e);
+      alert('Could not find location.');
+    });
 }
 
 // Load nearby markets based on coordinates
 async function loadNearbyMarkets(lat, lng) {
   try {
     const res = await fetch(`/api/nearby-markets?lat=${lat}&lng=${lng}`);
+    if (!res.ok) throw new Error(`Nearby markets request failed (${res.status})`);
     const data = await res.json();
     renderNearbyMarkets(data.markets);
-  } catch {
+  } catch (e) {
+    console.error('Could not load nearby markets.', e);
     renderNearbyMarkets([]);
   }
 }

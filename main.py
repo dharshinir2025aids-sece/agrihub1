@@ -1,8 +1,59 @@
 from flask import Flask, request, jsonify, render_template, session, redirect, url_for
+from werkzeug.exceptions import HTTPException
 import math, random
 
 app = Flask(__name__)
 app.secret_key = 'agrihub-secret-key-2024'
+
+
+class ApiError(Exception):
+    """Raised to propagate a client-facing error as a JSON response."""
+
+    def __init__(self, message, status=400):
+        super().__init__(message)
+        self.message = message
+        self.status = status
+
+
+def get_json_body():
+    """Parse a JSON request body, propagating a clean 400 instead of an
+    unhandled 415/AttributeError when the body is missing or malformed."""
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        raise ApiError('Request body must be a JSON object.')
+    return data
+
+
+def parse_number(value, field, default=None):
+    """Coerce a value to a finite float, propagating a clean 400 otherwise."""
+    if value is None and default is not None:
+        value = default
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        raise ApiError(f"'{field}' must be a number.")
+    if not math.isfinite(number):
+        raise ApiError(f"'{field}' must be a finite number.")
+    return number
+
+
+@app.errorhandler(ApiError)
+def handle_api_error(err):
+    return jsonify({'success': False, 'message': err.message}), err.status
+
+
+@app.errorhandler(HTTPException)
+def handle_http_exception(err):
+    # Keep API responses as JSON instead of the default HTML error pages.
+    if request.path.startswith('/api/') or request.accept_mimetypes.best == 'application/json':
+        return jsonify({'success': False, 'message': err.description}), err.code
+    return err
+
+
+@app.errorhandler(Exception)
+def handle_unexpected_error(err):
+    app.logger.exception('Unhandled error while processing %s', request.path)
+    return jsonify({'success': False, 'message': 'Internal server error.'}), 500
 
 farmer_users = {}
 consumer_users = {}
@@ -123,7 +174,7 @@ def consumer_login_page():
 
 @app.route('/auth/farmer/register', methods=['POST'])
 def farmer_register():
-    d = request.json
+    d = get_json_body()
     mobile = d.get('mobile', '').strip()
     if not mobile:
         return jsonify({'success': False, 'message': 'Mobile number is required.'})
@@ -137,7 +188,7 @@ def farmer_register():
 
 @app.route('/auth/farmer/login', methods=['POST'])
 def farmer_login_api():
-    d = request.json
+    d = get_json_body()
     mobile = d.get('mobile', '').strip()
     password = d.get('password', '')
     user = farmer_users.get(mobile)
@@ -150,7 +201,7 @@ def farmer_login_api():
 
 @app.route('/auth/consumer/register', methods=['POST'])
 def consumer_register():
-    d = request.json
+    d = get_json_body()
     email = d.get('email', '').strip().lower()
     if not email:
         return jsonify({'success': False, 'message': 'Email is required.'})
@@ -164,7 +215,7 @@ def consumer_register():
 
 @app.route('/auth/consumer/login', methods=['POST'])
 def consumer_login_api():
-    d = request.json
+    d = get_json_body()
     email = d.get('email', '').strip().lower()
     password = d.get('password', '')
     user = consumer_users.get(email)
@@ -218,7 +269,7 @@ def nearby_markets():
     try:
         user_lat = float(request.args.get('lat', 11.6643))
         user_lng = float(request.args.get('lng', 78.1460))
-    except:
+    except (TypeError, ValueError):
         user_lat, user_lng = 11.6643, 78.1460
     crops = ['Tomato','Onion','Rice','Wheat','Maize','Cotton','Banana','Potato','Chilli','Turmeric']
     results = []
@@ -239,9 +290,9 @@ def nearby_markets():
 # ─── PRICE PREDICTION ───
 @app.route('/predict-price', methods=['POST'])
 def price_prediction():
-    data = request.json
-    days = data.get("days", 0)
-    crop = data.get("crop", "general")
+    data = get_json_body()
+    crop = str(data.get("crop", "general") or "general")
+    days = int(parse_number(data.get("days", 0), "days", default=0))
     base_prices = {"tomato": 1800, "onion": 2200, "rice": 3000, "wheat": 2500, "maize": 1900, "cotton": 5000, "general": 2000}
     base = base_prices.get(crop.lower(), 2000)
     predicted = base + (days * 45) + (math.sin(days / 7) * 100)
@@ -267,9 +318,12 @@ def crop_recommend_image():
 # ─── CROP RECOMMENDATION (MANUAL) ───
 @app.route('/crop-recommend', methods=['POST'])
 def crop_recommend():
-    data = request.json
-    N, P, K = data.get("N", 0), data.get("P", 0), data.get("K", 0)
-    ph, rainfall = data.get("ph", 7), data.get("rainfall", 100)
+    data = get_json_body()
+    N = parse_number(data.get("N", 0), "N", default=0)
+    P = parse_number(data.get("P", 0), "P", default=0)
+    K = parse_number(data.get("K", 0), "K", default=0)
+    ph = parse_number(data.get("ph", 7), "ph", default=7)
+    rainfall = parse_number(data.get("rainfall", 100), "rainfall", default=100)
     if N > 80 and rainfall > 150:
         crop, reason = "Rice", "High nitrogen & rainfall suitable"
     elif P > 60 and ph < 7:
@@ -287,7 +341,7 @@ def crop_recommend():
 # ─── CHATBOT ───
 @app.route('/chatbot', methods=['POST'])
 def chatbot():
-    msg = request.json.get("message", "").lower()
+    msg = str(get_json_body().get("message", "") or "").lower()
     responses = {
         "price": "Current average tomato price is ₹25/kg. Check Best Market for details.",
         "crop": "Based on soil data, Rice or Millet are recommended. Use Crop Recommend for personalized advice.",
@@ -332,8 +386,12 @@ def get_expenses():
 
 @app.route('/expenses', methods=['POST'])
 def add_expense():
-    data = request.json
-    expense = {"item": data.get("item"), "amount": data.get("amount"), "date": data.get("date")}
+    data = get_json_body()
+    item = (data.get("item") or "").strip() if isinstance(data.get("item"), str) else data.get("item")
+    if not item:
+        raise ApiError("'item' is required.")
+    amount = parse_number(data.get("amount"), "amount")
+    expense = {"item": item, "amount": amount, "date": data.get("date")}
     expenses.append(expense)
     return jsonify({"message": "Expense added", "expense": expense})
 
@@ -344,8 +402,11 @@ def get_community():
 
 @app.route('/community', methods=['POST'])
 def add_post():
-    data = request.json
-    post = {"user": data.get("user", "Anonymous"), "message": data.get("message"), "likes": 0}
+    data = get_json_body()
+    message = data.get("message")
+    if not (isinstance(message, str) and message.strip()):
+        raise ApiError("'message' is required.")
+    post = {"user": data.get("user", "Anonymous") or "Anonymous", "message": message.strip(), "likes": 0}
     community_posts.append(post)
     return jsonify({"message": "Post added", "post": post})
 
@@ -357,7 +418,7 @@ def get_experts():
 # ─── YEAR PLANNER ───
 @app.route('/year-planner', methods=['POST'])
 def year_planner():
-    data = request.json
+    data = get_json_body()
     soil_type = data.get("soil_type", "loamy")
     region = data.get("region", "south")
     plans = {
@@ -372,8 +433,8 @@ def year_planner():
 # ─── VEHICLE ───
 @app.route('/vehicle', methods=['POST'])
 def book_vehicle():
-    data = request.json
-    distance = data.get("distance", 0)
+    data = get_json_body()
+    distance = parse_number(data.get("distance", 0), "distance", default=0)
     vehicle_type = data.get("vehicle_type", "mini-truck")
     rates = {"mini-truck": 12, "tractor": 8, "large-truck": 15}
     cost = distance * rates.get(vehicle_type, 10)
