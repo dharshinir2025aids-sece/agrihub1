@@ -1,10 +1,33 @@
 // ─── UTILITIES ───
+function notifyError(err) {
+  console.error('AgriHub request failed:', err);
+  const msg = (err && err.message) ? err.message : 'Something went wrong. Please try again.';
+  alert('⚠️ ' + msg);
+}
+
+async function parseResponse(res) {
+  const text = await res.text();
+  let data = null;
+  if (text) {
+    try { data = JSON.parse(text); } catch { data = null; }
+  }
+  if (!res.ok) {
+    const msg = (data && data.message) ? data.message : `Request failed (${res.status})`;
+    throw new Error(msg);
+  }
+  if (data === null) throw new Error('Server returned an invalid response.');
+  return data;
+}
+
 async function api(url, method='GET', body=null) {
   const opts = { method, headers:{'Content-Type':'application/json'} };
   if (body) opts.body = JSON.stringify(body);
   const res = await fetch(url, opts);
-  return res.json();
+  return parseResponse(res);
 }
+
+// Surface otherwise-silent async failures instead of swallowing them.
+window.addEventListener('unhandledrejection', e => notifyError(e.reason));
 
 function show(id, html) {
   const el = document.getElementById(id);
@@ -155,7 +178,7 @@ async function analyzeSoilImage() {
   formData.append('soil_image', file);
   show('cropResult', '<p style="color:#888;">🔍 Analyzing soil image...</p>');
   const res = await fetch('/crop-recommend-image', { method:'POST', body: formData });
-  const data = await res.json();
+  const data = await parseResponse(res);
   show('cropResult', `
     <div class="market-card best">
       <h3>🌱 ${t('recommended')}: <strong>${data.recommended_crop}</strong></h3>
@@ -184,7 +207,7 @@ async function detectDisease() {
   if (!file) return alert('Please upload a crop image');
   show('diseaseResult', '<p style="color:#888;">🔍 Analyzing image...</p>');
   const res = await fetch('/disease-detect', { method:'POST', body: new FormData() });
-  const data = await res.json();
+  const data = await parseResponse(res);
   show('diseaseResult', `
     <div class="market-card ${data.disease !== 'Healthy' ? '' : 'best'}">
       <h3>🍂 ${t('disease')}: <strong>${data.disease}</strong> (${t('confidence')}: ${data.confidence})</h3>
