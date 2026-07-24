@@ -121,59 +121,49 @@ def farmer_login_page():
 def consumer_login_page():
     return render_template('consumer_login.html')
 
+def _normalize_id(id_field, value):
+    value = (value or '').strip()
+    return value.lower() if id_field == 'email' else value
+
+def register_account(store, id_field, label, extra_fields):
+    d = request.json
+    key = _normalize_id(id_field, d.get(id_field, ''))
+    if not key:
+        return jsonify({'success': False, 'message': f'{label} is required.'})
+    if key in store:
+        return jsonify({'success': False, 'message': f'{label} already registered.'})
+    profile = {f: d.get(f, '').strip() for f in extra_fields}
+    profile['password'] = d.get('password', '')
+    store[key] = profile
+    return jsonify({'success': True})
+
+def login_account(store, id_field, label, role):
+    d = request.json
+    key = _normalize_id(id_field, d.get(id_field, ''))
+    password = d.get('password', '')
+    user = store.get(key)
+    if not user:
+        return jsonify({'success': False, 'message': f'{label} not registered.'})
+    if user['password'] != password:
+        return jsonify({'success': False, 'message': 'Incorrect password.'})
+    session['user'] = {'role': role, 'name': user['name'], id_field: key}
+    return jsonify({'success': True, 'name': user['name']})
+
 @app.route('/auth/farmer/register', methods=['POST'])
 def farmer_register():
-    d = request.json
-    mobile = d.get('mobile', '').strip()
-    if not mobile:
-        return jsonify({'success': False, 'message': 'Mobile number is required.'})
-    if mobile in farmer_users:
-        return jsonify({'success': False, 'message': 'Mobile number already registered.'})
-    farmer_users[mobile] = {
-        'name': d.get('name', '').strip(), 'location': d.get('location', '').strip(),
-        'crop': d.get('crop', '').strip(), 'password': d.get('password', '')
-    }
-    return jsonify({'success': True})
+    return register_account(farmer_users, 'mobile', 'Mobile number', ['name', 'location', 'crop'])
 
 @app.route('/auth/farmer/login', methods=['POST'])
 def farmer_login_api():
-    d = request.json
-    mobile = d.get('mobile', '').strip()
-    password = d.get('password', '')
-    user = farmer_users.get(mobile)
-    if not user:
-        return jsonify({'success': False, 'message': 'Mobile number not registered.'})
-    if user['password'] != password:
-        return jsonify({'success': False, 'message': 'Incorrect password.'})
-    session['user'] = {'role': 'farmer', 'name': user['name'], 'mobile': mobile}
-    return jsonify({'success': True, 'name': user['name']})
+    return login_account(farmer_users, 'mobile', 'Mobile number', 'farmer')
 
 @app.route('/auth/consumer/register', methods=['POST'])
 def consumer_register():
-    d = request.json
-    email = d.get('email', '').strip().lower()
-    if not email:
-        return jsonify({'success': False, 'message': 'Email is required.'})
-    if email in consumer_users:
-        return jsonify({'success': False, 'message': 'Email already registered.'})
-    consumer_users[email] = {
-        'name': d.get('name', '').strip(), 'mobile': d.get('mobile', '').strip(),
-        'address': d.get('address', '').strip(), 'password': d.get('password', '')
-    }
-    return jsonify({'success': True})
+    return register_account(consumer_users, 'email', 'Email', ['name', 'mobile', 'address'])
 
 @app.route('/auth/consumer/login', methods=['POST'])
 def consumer_login_api():
-    d = request.json
-    email = d.get('email', '').strip().lower()
-    password = d.get('password', '')
-    user = consumer_users.get(email)
-    if not user:
-        return jsonify({'success': False, 'message': 'Email not registered.'})
-    if user['password'] != password:
-        return jsonify({'success': False, 'message': 'Incorrect password.'})
-    session['user'] = {'role': 'consumer', 'name': user['name'], 'email': email}
-    return jsonify({'success': True, 'name': user['name']})
+    return login_account(consumer_users, 'email', 'Email', 'consumer')
 
 @app.route('/logout')
 def logout():
