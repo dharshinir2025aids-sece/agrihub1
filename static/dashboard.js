@@ -11,6 +11,15 @@ function show(id, html) {
   if (el) { el.innerHTML = html; }
 }
 
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 function toggleSidebar() {
   const sb = document.getElementById('sidebar');
   const mc = document.getElementById('mainContent');
@@ -280,9 +289,9 @@ async function loadPosts() {
   const data = await api('/community');
   show('communityResult', data.posts.map(p => `
     <div class="post-card">
-      <div class="post-user">👤 ${p.user}</div>
-      <div class="post-msg">${p.message}</div>
-      <div class="post-likes">👍 ${p.likes} likes</div>
+      <div class="post-user">👤 ${escapeHtml(p.user)}</div>
+      <div class="post-msg">${escapeHtml(p.message)}</div>
+      <div class="post-likes">👍 ${escapeHtml(p.likes)} likes</div>
     </div>`).join(''));
 }
 

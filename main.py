@@ -1,8 +1,21 @@
 from flask import Flask, request, jsonify, render_template, session, redirect, url_for
-import math, random
+from werkzeug.security import generate_password_hash, check_password_hash
+from functools import wraps
+import math, random, os, secrets
 
 app = Flask(__name__)
-app.secret_key = 'agrihub-secret-key-2024'
+app.secret_key = os.environ.get('SECRET_KEY') or secrets.token_hex(32)
+
+
+def login_required(view):
+    @wraps(view)
+    def wrapped(*args, **kwargs):
+        if not session.get('user'):
+            if request.path.startswith('/api') or request.method == 'POST':
+                return jsonify({'success': False, 'message': 'Authentication required.'}), 401
+            return redirect(url_for('login'))
+        return view(*args, **kwargs)
+    return wrapped
 
 farmer_users = {}
 consumer_users = {}
@@ -129,9 +142,12 @@ def farmer_register():
         return jsonify({'success': False, 'message': 'Mobile number is required.'})
     if mobile in farmer_users:
         return jsonify({'success': False, 'message': 'Mobile number already registered.'})
+    password = d.get('password', '')
+    if not password:
+        return jsonify({'success': False, 'message': 'Password is required.'})
     farmer_users[mobile] = {
         'name': d.get('name', '').strip(), 'location': d.get('location', '').strip(),
-        'crop': d.get('crop', '').strip(), 'password': d.get('password', '')
+        'crop': d.get('crop', '').strip(), 'password': generate_password_hash(password)
     }
     return jsonify({'success': True})
 
@@ -143,7 +159,7 @@ def farmer_login_api():
     user = farmer_users.get(mobile)
     if not user:
         return jsonify({'success': False, 'message': 'Mobile number not registered.'})
-    if user['password'] != password:
+    if not check_password_hash(user['password'], password):
         return jsonify({'success': False, 'message': 'Incorrect password.'})
     session['user'] = {'role': 'farmer', 'name': user['name'], 'mobile': mobile}
     return jsonify({'success': True, 'name': user['name']})
@@ -156,9 +172,12 @@ def consumer_register():
         return jsonify({'success': False, 'message': 'Email is required.'})
     if email in consumer_users:
         return jsonify({'success': False, 'message': 'Email already registered.'})
+    password = d.get('password', '')
+    if not password:
+        return jsonify({'success': False, 'message': 'Password is required.'})
     consumer_users[email] = {
         'name': d.get('name', '').strip(), 'mobile': d.get('mobile', '').strip(),
-        'address': d.get('address', '').strip(), 'password': d.get('password', '')
+        'address': d.get('address', '').strip(), 'password': generate_password_hash(password)
     }
     return jsonify({'success': True})
 
@@ -170,7 +189,7 @@ def consumer_login_api():
     user = consumer_users.get(email)
     if not user:
         return jsonify({'success': False, 'message': 'Email not registered.'})
-    if user['password'] != password:
+    if not check_password_hash(user['password'], password):
         return jsonify({'success': False, 'message': 'Incorrect password.'})
     session['user'] = {'role': 'consumer', 'name': user['name'], 'email': email}
     return jsonify({'success': True, 'name': user['name']})
@@ -186,10 +205,12 @@ def home():
     return redirect(url_for('login'))
 
 @app.route('/farmer-dashboard')
+@login_required
 def farmer_dashboard():
     return render_template('farmer_dashboard.html')
 
 @app.route('/consumer-dashboard')
+@login_required
 def consumer_dashboard():
     return render_template('consumer_dashboard.html')
 
@@ -239,9 +260,13 @@ def nearby_markets():
 # ─── PRICE PREDICTION ───
 @app.route('/predict-price', methods=['POST'])
 def price_prediction():
-    data = request.json
-    days = data.get("days", 0)
-    crop = data.get("crop", "general")
+    data = request.get_json(silent=True) or {}
+    try:
+        days = int(data.get("days", 0))
+    except (TypeError, ValueError):
+        return jsonify({"error": "days must be an integer"}), 400
+    days = max(0, min(days, 365))
+    crop = str(data.get("crop", "general"))
     base_prices = {"tomato": 1800, "onion": 2200, "rice": 3000, "wheat": 2500, "maize": 1900, "cotton": 5000, "general": 2000}
     base = base_prices.get(crop.lower(), 2000)
     predicted = base + (days * 45) + (math.sin(days / 7) * 100)
@@ -267,9 +292,14 @@ def crop_recommend_image():
 # ─── CROP RECOMMENDATION (MANUAL) ───
 @app.route('/crop-recommend', methods=['POST'])
 def crop_recommend():
-    data = request.json
-    N, P, K = data.get("N", 0), data.get("P", 0), data.get("K", 0)
-    ph, rainfall = data.get("ph", 7), data.get("rainfall", 100)
+    data = request.get_json(silent=True) or {}
+    def num(key, default):
+        try:
+            return float(data.get(key, default))
+        except (TypeError, ValueError):
+            return default
+    N, P, K = num("N", 0), num("P", 0), num("K", 0)
+    ph, rainfall = num("ph", 7), num("rainfall", 100)
     if N > 80 and rainfall > 150:
         crop, reason = "Rice", "High nitrogen & rainfall suitable"
     elif P > 60 and ph < 7:
@@ -327,13 +357,19 @@ def get_alerts():
 
 # ─── EXPENSES ───
 @app.route('/expenses', methods=['GET'])
+@login_required
 def get_expenses():
     return jsonify({"expenses": expenses, "total": sum(e["amount"] for e in expenses)})
 
 @app.route('/expenses', methods=['POST'])
+@login_required
 def add_expense():
-    data = request.json
-    expense = {"item": data.get("item"), "amount": data.get("amount"), "date": data.get("date")}
+    data = request.get_json(silent=True) or {}
+    try:
+        amount = float(data.get("amount", 0))
+    except (TypeError, ValueError):
+        return jsonify({"error": "amount must be a number"}), 400
+    expense = {"item": str(data.get("item", ""))[:200], "amount": amount, "date": str(data.get("date", ""))[:64]}
     expenses.append(expense)
     return jsonify({"message": "Expense added", "expense": expense})
 
@@ -343,9 +379,13 @@ def get_community():
     return jsonify({"posts": community_posts})
 
 @app.route('/community', methods=['POST'])
+@login_required
 def add_post():
-    data = request.json
-    post = {"user": data.get("user", "Anonymous"), "message": data.get("message"), "likes": 0}
+    data = request.get_json(silent=True) or {}
+    message = str(data.get("message", "")).strip()[:1000]
+    if not message:
+        return jsonify({"error": "message is required"}), 400
+    post = {"user": str(data.get("user", "Anonymous")).strip()[:100] or "Anonymous", "message": message, "likes": 0}
     community_posts.append(post)
     return jsonify({"message": "Post added", "post": post})
 
@@ -385,4 +425,5 @@ def add_no_cache(response):
     return response
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    debug = os.environ.get('FLASK_DEBUG', '').lower() in ('1', 'true', 'yes')
+    app.run(debug=debug)
