@@ -122,45 +122,14 @@
     </div>
   </div>
 
+  <script src="/static/auth.js"></script>
   <script>
-    function switchTab(tab) {
-      document.getElementById('loginForm').classList.toggle('hidden', tab !== 'login');
-      document.getElementById('registerForm').classList.toggle('hidden', tab !== 'register');
-      document.querySelectorAll('.tab-btn').forEach((b, i) => {
-        b.classList.toggle('active', (i === 0 && tab === 'login') || (i === 1 && tab === 'register'));
-      });
-    }
-
-    function togglePass(id, el) {
-      const inp = document.getElementById(id);
-      inp.type = inp.type === 'password' ? 'text' : 'password';
-      el.textContent = inp.type === 'password' ? '👁️' : '🙈';
-    }
-
-    function showMsg(id, msg, type) {
-      const el = document.getElementById(id);
-      el.textContent = msg;
-      el.className = 'auth-msg ' + type;
-    }
-
     async function consumerLogin() {
       const email = document.getElementById('loginEmail').value.trim().toLowerCase();
       const password = document.getElementById('loginPass').value.trim();
       if (!email || !password) return showMsg('loginMsg', '⚠️ Please fill all fields.', 'error');
       if (!email.includes('@')) return showMsg('loginMsg', '⚠️ Enter a valid email address.', 'error');
-
-      const res = await fetch('/auth/consumer/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password })
-      });
-      const data = await res.json();
-      if (data.success) {
-        showMsg('loginMsg', '✅ Login successful! Redirecting...', 'success');
-        setTimeout(() => window.location.href = '/consumer-dashboard', 1200);
-      } else {
-        showMsg('loginMsg', '❌ ' + data.message, 'error');
-      }
+      submitLogin('/auth/consumer/login', { email, password }, '/consumer-dashboard');
     }
 
     async function consumerRegister() {
@@ -182,22 +151,11 @@
       if (password.length < 6)
         return showMsg('registerMsg', '⚠️ Password must be at least 6 characters.', 'error');
 
-      const res = await fetch('/auth/consumer/register', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, email, mobile, address, password })
+      submitRegister('/auth/consumer/register', { name, email, mobile, address, password }, () => {
+        switchTab('login');
+        document.getElementById('loginEmail').value = email;
+        document.getElementById('loginPass').value = password;
       });
-      const data = await res.json();
-      if (data.success) {
-        showMsg('registerMsg', '✅ Registered successfully! Please login.', 'success');
-        setTimeout(() => {
-          switchTab('login');
-          document.getElementById('loginEmail').value = email;
-          document.getElementById('loginPass').value = password;
-        }, 1500);
-      } else {
-        showMsg('registerMsg', '❌ ' + data.message, 'error');
-      }
     }
   </script>
 

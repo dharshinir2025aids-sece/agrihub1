@@ -125,45 +125,14 @@
     </div>
   </div>
 
+  <script src="/static/auth.js"></script>
   <script>
-    function switchTab(tab) {
-      document.getElementById('loginForm').classList.toggle('hidden', tab !== 'login');
-      document.getElementById('registerForm').classList.toggle('hidden', tab !== 'register');
-      document.querySelectorAll('.tab-btn').forEach((b, i) => {
-        b.classList.toggle('active', (i === 0 && tab === 'login') || (i === 1 && tab === 'register'));
-      });
-    }
-
-    function togglePass(id, el) {
-      const inp = document.getElementById(id);
-      inp.type = inp.type === 'password' ? 'text' : 'password';
-      el.textContent = inp.type === 'password' ? '👁️' : '🙈';
-    }
-
-    function showMsg(id, msg, type) {
-      const el = document.getElementById(id);
-      el.textContent = msg;
-      el.className = 'auth-msg ' + type;
-    }
-
     async function farmerLogin() {
       const mobile = document.getElementById('loginMobile').value.trim();
       const password = document.getElementById('loginPass').value.trim();
       if (!mobile || !password) return showMsg('loginMsg', '⚠️ Please fill all fields.', 'error');
       if (mobile.length !== 10) return showMsg('loginMsg', '⚠️ Enter a valid 10-digit mobile number.', 'error');
-
-      const res = await fetch('/auth/farmer/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ mobile, password })
-      });
-      const data = await res.json();
-      if (data.success) {
-        showMsg('loginMsg', '✅ Login successful! Redirecting...', 'success');
-        setTimeout(() => window.location.href = '/farmer-dashboard', 1200);
-      } else {
-        showMsg('loginMsg', '❌ ' + data.message, 'error');
-      }
+      submitLogin('/auth/farmer/login', { mobile, password }, '/farmer-dashboard');
     }
 
     async function farmerRegister() {
@@ -183,22 +152,11 @@
       if (password.length < 6)
         return showMsg('registerMsg', '⚠️ Password must be at least 6 characters.', 'error');
 
-      const res = await fetch('/auth/farmer/register', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, mobile, location, crop, password })
+      submitRegister('/auth/farmer/register', { name, mobile, location, crop, password }, () => {
+        switchTab('login');
+        document.getElementById('loginMobile').value = mobile;
+        document.getElementById('loginPass').value = password;
       });
-      const data = await res.json();
-      if (data.success) {
-        showMsg('registerMsg', '✅ Registered successfully! Please login.', 'success');
-        setTimeout(() => {
-          switchTab('login');
-          document.getElementById('loginMobile').value = mobile;
-          document.getElementById('loginPass').value = password;
-        }, 1500);
-      } else {
-        showMsg('registerMsg', '❌ ' + data.message, 'error');
-      }
     }
   </script>
 

@@ -35,24 +35,7 @@ function showSection(name) {
   }
 }
 
-// ─── LANGUAGE TRANSLATIONS ───
-const T = {
-  en: { bestMarket:'Best Market', netProfit:'Net Profit', price:'Price', distance:'Distance', transport:'Transport Cost', timings:'Timings', recommended:'Recommended Crop', reason:'Reason', disease:'Disease Detected', remedy:'Remedy', confidence:'Confidence' },
-  hi: { bestMarket:'सर्वश्रेष्ठ बाजार', netProfit:'शुद्ध लाभ', price:'मूल्य', distance:'दूरी', transport:'परिवहन लागत', timings:'समय', recommended:'अनुशंसित फसल', reason:'कारण', disease:'रोग पाया गया', remedy:'उपाय', confidence:'विश्वास' },
-  ta: { bestMarket:'சிறந்த சந்தை', netProfit:'நிகர லாபம்', price:'விலை', distance:'தூரம்', transport:'போக்குவரத்து செலவு', timings:'நேரம்', recommended:'பரிந்துரைக்கப்பட்ட பயிர்', reason:'காரணம்', disease:'நோய் கண்டறியப்பட்டது', remedy:'தீர்வு', confidence:'நம்பகத்தன்மை' },
-  te: { bestMarket:'అత్యుత్తమ మార్కెట్', netProfit:'నికర లాభం', price:'ధర', distance:'దూరం', transport:'రవాణా ఖర్చు', timings:'సమయాలు', recommended:'సిఫార్సు చేయబడిన పంట', reason:'కారణం', disease:'వ్యాధి గుర్తించబడింది', remedy:'నివారణ', confidence:'విశ్వాసం' },
-  kn: { bestMarket:'ಅತ್ಯುತ್ತಮ ಮಾರುಕಟ್ಟೆ', netProfit:'ನಿವ್ವಳ ಲಾಭ', price:'ಬೆಲೆ', distance:'ದೂರ', transport:'ಸಾರಿಗೆ ವೆಚ್ಚ', timings:'ಸಮಯ', recommended:'ಶಿಫಾರಸು ಮಾಡಿದ ಬೆಳೆ', reason:'ಕಾರಣ', disease:'ರೋಗ ಪತ್ತೆಯಾಯಿತು', remedy:'ಪರಿಹಾರ', confidence:'ವಿಶ್ವಾಸ' },
-  ml: { bestMarket:'മികച്ച മാർക്കറ്റ്', netProfit:'അറ്റ ലാഭം', price:'വില', distance:'ദൂരം', transport:'ഗതാഗത ചെലവ്', timings:'സമയം', recommended:'ശുപാർശ ചെയ്ത വിള', reason:'കാരണം', disease:'രോഗം കണ്ടെത്തി', remedy:'പ്രതിവിധി', confidence:'ആത്മവിശ്വാസം' },
-  mr: { bestMarket:'सर्वोत्तम बाजार', netProfit:'निव्वळ नफा', price:'किंमत', distance:'अंतर', transport:'वाहतूक खर्च', timings:'वेळ', recommended:'शिफारस केलेले पीक', reason:'कारण', disease:'रोग आढळला', remedy:'उपाय', confidence:'विश्वास' },
-  gu: { bestMarket:'શ્રેષ્ઠ બજાર', netProfit:'ચોખ્ખો નફો', price:'ભાવ', distance:'અંતર', transport:'પરિવહન ખર્ચ', timings:'સમય', recommended:'ભલામણ કરેલ પાક', reason:'કારણ', disease:'રોગ મળ્યો', remedy:'ઉપાય', confidence:'વિશ્વાસ' },
-  pa: { bestMarket:'ਸਭ ਤੋਂ ਵਧੀਆ ਮੰਡੀ', netProfit:'ਸ਼ੁੱਧ ਮੁਨਾਫਾ', price:'ਕੀਮਤ', distance:'ਦੂਰੀ', transport:'ਆਵਾਜਾਈ ਖਰਚ', timings:'ਸਮਾਂ', recommended:'ਸਿਫਾਰਸ਼ ਕੀਤੀ ਫਸਲ', reason:'ਕਾਰਨ', disease:'ਬਿਮਾਰੀ ਮਿਲੀ', remedy:'ਉਪਾਅ', confidence:'ਭਰੋਸਾ' },
-  bn: { bestMarket:'সেরা বাজার', netProfit:'নিট লাভ', price:'মূল্য', distance:'দূরত্ব', transport:'পরিবহন খরচ', timings:'সময়', recommended:'প্রস্তাবিত ফসল', reason:'কারণ', disease:'রোগ পাওয়া গেছে', remedy:'প্রতিকার', confidence:'আস্থা' },
-};
-
-function t(key) {
-  const lang = localStorage.getItem('agrihub_lang') || 'en';
-  return (T[lang] && T[lang][key]) ? T[lang][key] : (T['en'][key] || key);
-}
+// Translations (T) and t() are provided by the shared i18n.js module.
 
 // ─── ALERTS ───
 async function loadAlerts() {
